@@ -1,0 +1,182 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>羽球排點</title>
+<style>
+:root{--bg:#f4f5f7;--cd:#fff;--tx:#1f2937;--mu:#6b7280;--bd:#d1d5db;--ac:#2563eb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f172a;--cd:#1e293b;--tx:#f1f5f9;--mu:#94a3b8;--bd:#475569;--ac:#3b82f6;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f172a;--cd:#1e293b;--tx:#f1f5f9;--mu:#94a3b8;--bd:#475569;--ac:#3b82f6;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;padding:10px;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+button,select,input,textarea{font:inherit;color:var(--tx);background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}button.p{background:var(--ac);border-color:var(--ac);color:#fff}button.on{border-color:var(--ac);font-weight:700}
+.courts{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:8px}.cn{width:100%;text-align:center;font-weight:700;font-size:16px;background:transparent;color:#fff;border:1px dashed #a5d6a7;padding:2px}
+.court{background:#2e7d32;border:1px solid #1b5e20;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.court h3{margin:0;text-align:center;color:#fff}.court .empty{color:#e8f5e9;border-color:#a5d6a7}.tm{display:flex;gap:4px}.tm>.tag{flex:1;min-width:0;height:80px;padding:6px}.tm>.tag,.r2>.tag{flex-direction:column;align-items:stretch;justify-content:center;gap:3px}.tag>span{display:flex;align-items:center;gap:4px;flex:1;min-width:0}.nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden}.tp{display:flex;align-items:center;gap:4px}.tp b{margin-left:auto}.tm .nm,.r2 .nm{display:block;flex:none;width:100%;text-align:center}.tm>.empty,.r2>.empty{align-items:center}.tm>.tag,.r2>.tag{padding-top:0;justify-content:flex-start}.tp{align-items:flex-start}.tp .gd,.tp b{border-radius:0 0 6px 6px;padding-top:1px;padding-bottom:2px}.tm .nm,.r2 .nm{margin:auto 0}.tm>.empty,.r2>.empty{padding-top:6px;justify-content:center}
+.tag{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:8px;border-radius:8px;color:#111;cursor:pointer;min-height:38px;font-weight:600}
+.tag b{background:rgba(0,0,0,.18);border-radius:10px;padding:0 7px;font-size:12px}.tag small{font-weight:400}
+.tag[data-pid]{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.col{min-width:0}.nx{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:6px;margin-top:6px}.r2{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px}@media(max-width:760px){.r2{grid-template-columns:1fr}}.ho{outline:3px solid var(--ac)}.gd{display:inline-block;padding:0 6px;border-radius:5px;color:#fff;font-size:12px;font-weight:700;margin-right:2px}.gM{background:#2563eb}.gF{background:#dc2626}
+.lv2{background:#facc15}.lv1{background:#c4b5fd}.lv0{background:#f9a8d4}
+.empty{background:transparent;border:2px dashed var(--bd);color:var(--mu);justify-content:center;font-weight:400}
+.r4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.rest{display:flex;flex-wrap:wrap;gap:6px}.rest .tag{min-height:0;padding:5px 8px}
+@media(max-width:760px){.courts{grid-template-columns:repeat(var(--m,2),1fr)}.r4{grid-template-columns:repeat(2,1fr)}}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:4px 6px;border-bottom:1px solid var(--bd);text-align:center;white-space:nowrap}
+td.n{text-align:left}.sc table{width:auto}.sc td.n input{width:6.5em;padding:4px 6px}.lvb{color:#111;font-weight:700}textarea{width:100%;height:110px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:12px;z-index:9}
+.mb{background:var(--cd);border-radius:12px;padding:12px;max-width:520px;width:100%;max-height:80vh;overflow:auto}
+.pl{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}h4{margin:14px 0 6px}.mu{color:var(--mu)}
+</style></head><body><div id="app"></div><div id="md"></div>
+<script>
+const KEY='badm_v1',CN=['丁場','丙場','乙場','甲場'],LN=['弱','中','強'];
+let S={players:[],courts:[0,1,2,3].map(()=>[null,null,null,null]),next:[null,null,null,null],hist:{},fee:200,tab:'play',nid:1},M=null,TA='',A=null;
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)S=Object.assign(S,d)}catch(e){}
+S.tab='play';while(S.next.length<16)S.next.push(null);if(S.cn)S.cn.forEach((v,i)=>{CN[i]=v});for(let i=(S.nc||4)*4;i<16;i++)S.next[i]=null;
+const $=id=>document.getElementById(id),P=id=>S.players.find(p=>p.id==id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const arr=(t,ci)=>t=='c'?S.courts[ci]:S.next;
+function find(id){for(let c=0;c<4;c++){const i=S.courts[c].indexOf(id);if(i>=0)return{t:'c',ci:c,si:i}}const i=S.next.indexOf(id);return i>=0?{t:'n',ci:0,si:i}:null}
+const eff=p=>{const q=p.bond&&P(p.bond);return q?(p.lv+q.lv)/2:p.lv};
+const pool=()=>S.players.filter(p=>p.on&&!p.rest&&!find(p.id));
+const hk=(a,b)=>a<b?a+'-'+b:b+'-'+a;
+function pick(pl){
+  const sh=pl.map(p=>({p,r:Math.random()})).sort((a,b)=>a.p.games-b.p.games||a.r-b.r).map(x=>x.p);
+  if(!sh.length)return[null,null,null,null];
+  if(sh.length<=4){const o=sh.map(p=>p.id);while(o.length<4)o.push(null);return o}
+  const cand=sh.slice(0,10);
+  cand.slice().forEach(p=>{if(p.bond){const q=sh.find(x=>x.id==p.bond);if(q&&!cand.includes(q))cand.push(q)}});
+  let best=null,bs=1e9;
+  const sc=t=>{let s=t.reduce((x,p)=>x+p.games,0)*10;const ids=t.map(p=>p.id);
+    t.forEach((p,i)=>{if(p.bond){const j=ids.indexOf(p.bond);if(j<0){if(sh.some(x=>x.id==p.bond))s+=500}else if((i>>1)!=(j>>1))s+=2000}});
+    const e=t.map(eff);s+=Math.abs(e[0]+e[1]-e[2]-e[3])*8+(Math.max(...e)-Math.min(...e))*6;
+    [[0,1],[2,3]].forEach(([x,y])=>{const a=t[x],b=t[y];if(a.bond!=b.id&&Math.abs(eff(a)-eff(b))>=2)s+=1000;s+=(S.hist[hk(a.id,b.id)]||0)*25});
+    if(t[0].g!=t[1].g&&t[2].g!=t[3].g)s-=15;return s+Math.random()*2};
+  const n=cand.length;
+  for(let a=0;a<n;a++)for(let b=a+1;b<n;b++)for(let c=b+1;c<n;c++)for(let d=c+1;d<n;d++){
+    const q=[cand[a],cand[b],cand[c],cand[d]];
+    [[0,1,2,3],[0,2,1,3],[0,3,1,2]].forEach(m=>{const t=m.map(i=>q[i]),s=sc(t);if(s<bs){bs=s;best=t}})}
+  return best.map(p=>p.id)}
+function assign(t,ci,si,pid){const a=arr(t,ci),old=a[si];if(pid!=null){const f=find(pid);if(f)arr(f.t,f.ci)[f.si]=old}a[si]=pid}
+function auto(){S.courts.forEach(c=>{if(c.some(x=>x!=null))c.forEach((x,i)=>{if(x==null){const j=S.next.findIndex(y=>y!=null);if(j>=0){c[i]=S.next[j];S.next[j]=null}}})});S.courts.forEach((c,i)=>{if(c.every(x=>x==null))S.courts[i]=pick(pool())});if(S.next.some(x=>x==null)){const q=pick(pool()).filter(x=>x!=null);S.next=S.next.map(x=>x==null&&q.length?q.shift():x)}R()}
+function redo(){S.next=[null,null,null,null];S.next=pick(pool());R()}
+function clr(){S.courts=[0,1,2,3].map(()=>[null,null,null,null]);S.next=[null,null,null,null];R()}
+function fin(i){const c=S.courts[i];c.forEach(id=>{const p=P(id);if(p)p.games++});
+  [[0,1],[2,3]].forEach(([a,b])=>{if(c[a]!=null&&c[b]!=null){const k=hk(c[a],c[b]);S.hist[k]=(S.hist[k]||0)+1}});
+  S.courts[i]=S.next.slice();S.next=[null,null,null,null];S.next=pick(pool());R()}
+function pk(t,ci,si){M={t,ci,si};modal()}
+function setS(pid){assign(M.t,M.ci,M.si,pid);M=null;modal();R(pid==null)}
+function modal(){if(!M){$('md').innerHTML='';return}
+  const nx=p=>S.next.includes(p.id)?0:1;const ps=S.players.filter(p=>p.on).sort((a,b)=>(M.t=='c'?nx(a)-nx(b):0)||a.games-b.games);
+  $('md').innerHTML=`<div class="ov" onclick="M=null;modal()"><div class="mb" onclick="event.stopPropagation()"><div class="bar"><b>選擇球友</b><button onclick="setS(null)">清空此位</button><button onclick="M=null;modal()">取消</button></div><div class="pl">${ps.map(p=>{const f=find(p.id);return`<div class="tag lv${p.lv}" onclick="setS(${p.id})"><span>${tg(p)}</span><small>${f?(f.t=='c'?CN[f.ci]+'場':'預備'):'休息'} · ${p.games}</small></div>`}).join('')}</div></div></div>`}
+const price=p=>{const e=SP().find(x=>x.name==p.name);return e?(+e.amt||0):(+S.fee||0)};
+let dg=null;
+const dt=e=>{const x=document.elementFromPoint(e.clientX,e.clientY);return x&&x.closest('[data-t],[data-rest],[data-wait]')};
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-pid]');if(!el||S.tab!='play')return;dg={el,id:+el.dataset.pid,x:e.clientX,y:e.clientY,g:null}});
+document.addEventListener('pointermove',e=>{if(!dg)return;if(!dg.g){if(Math.hypot(e.clientX-dg.x,e.clientY-dg.y)<6)return;const g=dg.el.cloneNode(true);g.style.cssText='position:fixed;pointer-events:none;z-index:99;width:'+dg.el.offsetWidth+'px;opacity:.85;box-shadow:0 4px 12px rgba(0,0,0,.4)';document.body.appendChild(g);dg.g=g;dg.el.style.opacity=.4}dg.g.style.left=(e.clientX-dg.el.offsetWidth/2)+'px';dg.g.style.top=(e.clientY-20)+'px';document.querySelectorAll('.ho').forEach(x=>x.classList.remove('ho'));const t=dt(e);if(t)t.classList.add('ho')});
+document.addEventListener('pointerup',e=>{if(!dg)return;const d=dg;dg=null;if(!d.g)return;d.g.remove();const t=dt(e);if(t){const p=P(d.id);if(t.dataset.rest||t.dataset.wait){const f=find(d.id);if(f){arr(f.t,f.ci)[f.si]=null}p.rest=!!t.dataset.rest;if(f)[0,1,2,3].forEach(fg)}else{assign(t.dataset.t,+t.dataset.ci,+t.dataset.si,d.id);p.rest=false}}R()});
+document.addEventListener('pointercancel',()=>{if(dg&&dg.g)dg.g.remove();dg=null;R()});
+const tg=p=>`<span class="gd g${p.g}">${p.g=='M'?'男':'女'}</span><span class="nm">${esc(p.name)}</span>${p.bond?'🔗':''}`;
+function slot(t,ci,si){const p=P(arr(t,ci)[si]),d=`data-t="${t}" data-ci="${ci}" data-si="${si}"`;
+  return p?`<div class="tag lv${p.lv}" ${d} data-pid="${p.id}">${tagIn(p)}</div>`:`<div class="tag empty" ${d}>空位</div>`}
+function playV(){const pl=pool().sort((a,b)=>a.games-b.games),rs=S.players.filter(p=>p.on&&p.rest&&!find(p.id)).sort((a,b)=>a.games-b.games),tgt=p=>`<span class="tag lv${p.lv}" data-pid="${p.id}"><span>${tg(p)}</span><b>${p.games}</b></span>`;
+  return`<div class="bar"><button class="p" onclick="auto()">⚡ 自動排點</button><button onclick="redo()">🔄 重抽預備</button><button onclick="clr()">清空場地</button><span>場數 <select onchange="snc(+this.value)">${[1,2,3,4].map(n=>`<option value="${n}" ${(S.nc||4)==n?'selected':''}>${n}</option>`).join('')}</select></span><span style="margin-left:auto">🏸 用球數 <button onclick="bl(-1)">−</button> <b>${S.balls||0}</b> <button onclick="bl(1)">＋</button></span></div>
+${bondBar()}<div class="courts" style="--n:${S.nc||4};--m:${Math.min(S.nc||4,2)}">${S.courts.slice(0,S.nc||4).map((c,i)=>`<div class="col"><div class="court"><h3><input class="cn" value="${esc(CN[i])}" size="4" onchange="rnc(${i},this.value)"></h3><div class="tm">${slot('c',i,0)}${slot('c',i,1)}</div><button class="p" onclick="fin(${i})">✅ 結束換人</button><div class="tm">${slot('c',i,2)}${slot('c',i,3)}</div></div></div>`).join('')}</div>
+
+<h4>預備名單（先下先上，哪場先結束就先輪到第 1 組）</h4><div class="courts" style="--n:${S.nc||4};--m:${Math.min(S.nc||4,2)}">${[0,1,2,3].slice(0,S.nc||4).map(k=>`<div class="nx" style="margin:0"><div class="mu">第${k+1}組${k?'':'（下一組）'}</div><div class="r2">${[0,1,2,3].map(m=>slot('n',0,k*4+m)).join('')}</div></div>`).join('')}</div>
+<h4>等待中（${pl.length}）<span class="mu" style="font-weight:400;font-size:13px">　數字＝累計上場次數；拖拉名牌換位；等待中的人會被自動排進預備</span></h4><div class="rest" data-wait="1" style="min-height:44px;border:2px dashed var(--bd);border-radius:8px;padding:6px">${pl.map(p=>`<span class="tag lv${p.lv}" data-pid="${p.id}"><span>${tg(p)}</span><b>${p.games}</b></span>`).join('')||'<span class="mu">無</span>'}</div><h4>休息中（不上場，${rs.length}）<span class="mu" style="font-weight:400;font-size:13px">　把人拖到這裡＝休息不排，拖回等待中或場上＝恢復</span></h4><div class="rest" data-rest="1" style="min-height:44px;border:2px dashed var(--bd);border-radius:8px;padding:6px">${rs.map(tgt).join('')||'<span class="mu">無</span>'}</div>`}
+function imp(){let ls=TA.split(/\n/).map(s=>s.trim()).filter(Boolean);const num=/^[\(（]?\d{1,3}\s*[\.\)）、．:：\s]\s*/;
+  const nl=ls.filter(l=>num.test(l));if(nl.length)ls=nl;
+  ls.forEach(l=>{const s=l.replace(num,'').replace(/[\(（\[【][^\)）\]】]*[\)）\]】]/g,'').replace(/[+＋]\s*\d+/g,'').trim();
+    if(s&&s.length<=12&&!S.players.some(p=>p.name==s))S.players.push({id:S.nid++,name:s,g:'M',lv:1,on:true,paid:false,season:false,games:0,bond:null})});
+  TA='';R()}
+function add(){const v=$('nn').value.trim();if(v){TA=v;imp()}}
+function tgl(id,k){const p=P(id);p.g=p.g=='M'?'F':'M';R()}
+function bl(n){S.balls=Math.max(0,(S.balls||0)+n);R()}
+let EXP=null;
+function ex(m){const L=[...S.players].sort((a,b)=>(b.season?1:0)-(a.season?1:0)),rev=S.players.filter(p=>p.paid&&!p.season).reduce((s,p)=>s+price(p),0),up=S.players.filter(p=>p.on&&!p.paid&&!p.season).length;EXP=m=='name'?L.map((p,i)=>`${i+1}. ${p.name}`).join('\n'):L.map((p,i)=>`${i+1}. ${p.name}　${p.g=='M'?'男':'女'}　${LN[p.lv]}　${p.season?'季繳':p.paid?'已繳':'未繳'}　${p.games}場`).join('\n')+`\n\n實收 $${rev}　未繳 ${up} 人`;R()}
+function ex(){const L=[...S.players].sort((a,b)=>(b.season?1:0)-(a.season?1:0));EXP=L.map((p,i)=>`${i+1}. ${p.name}　${p.g=='M'?'男':'女'}`).join('\n');R()}
+function ex(){const L=[...S.players].sort((a,b)=>(b.season?1:0)-(a.season?1:0));EXP=L.map((p,i)=>`${i+1}. ${p.name}　${p.g=='M'?'男':'女'}　${['粉','紫','黃'][p.lv]}`).join('\n');R()}
+function cp(b){const t=$('ex');t.select();try{document.execCommand('copy')}catch(e){}try{navigator.clipboard&&navigator.clipboard.writeText(t.value)}catch(e){}b.textContent='已複製'}
+function imp(){let ls=TA.split(/\n/).map(s=>s.trim()).filter(Boolean);const num=/^[\(（]?\d{1,3}\s*[\.\)）、．:：\s]\s*/;
+  const nl=ls.filter(l=>num.test(l));if(nl.length)ls=nl;
+  const LV=new Map([['黃',2],['強',2],['黃色',2],['紫',1],['中',1],['紫色',1],['粉',0],['弱',0],['粉色',0],['粉紅',0]]),GD=new Map([['男','M'],['女','F'],['♂','M'],['♀','F']]);
+  ls.forEach(l=>{let s=l.replace(num,'').replace(/[+＋]\s*\d+/g,''),lv=null,g=null;const bt=[],nm=[];
+    s=s.replace(/[\(（\[【]([^\)）\]】]*)[\)）\]】]/g,(m,x)=>{bt.push(...x.split(/[\s,，、\/／　]+/));return' '});
+    const tag=t=>{if(LV.has(t)){lv=LV.get(t);return 1}if(GD.has(t)){g=GD.get(t);return 1}return 0};
+    bt.forEach(tag);s.split(/[\s　,，]+/).forEach(t=>{if(t&&!tag(t))nm.push(t)});
+    const name=nm.join(' ');if(!name||name.length>12)return;
+    let p=S.players.find(x=>x.name==name);
+    if(!p){p={id:S.nid++,name,g:'M',lv:1,on:true,paid:false,season:false,games:0,bond:null};S.players.push(p)}
+    if(g)p.g=g;if(lv!=null)p.lv=lv});
+  TA='';R()}
+function bondBar(){const o=S.players.filter(p=>p.on&&!p.bond).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join(''),prs=S.players.filter(p=>p.bond&&p.id<p.bond).map(p=>{const q=P(p.bond);return q?`<button onclick="bd(${p.id},'')">🔗 ${esc(p.name)}＋${esc(q.name)} ✕</button>`:''}).join('');return`<div class="bar">🔗 綁定 <select id="b1"><option value="">選人</option>${o}</select>＋<select id="b2"><option value="">選人</option>${o}</select><button onclick="bnd()">綁定</button>${prs}</div>`}
+function bnd(){const a=$('b1').value,b=$('b2').value;if(a&&b&&a!=b)bd(+a,b)}
+function rn(id,v){v=v.trim();if(v)P(id).name=v;R()}
+function cl(id){const p=P(id);p.lv=(p.lv+1)%3;R()}
+function ck(id,k,v){P(id)[k]=v;if(k=='season')P(id).paid=v;R()}
+function bd(id,v){const p=P(id);[p.bond,v?+v:null].forEach(x=>{const q=x&&P(x);if(q&&q.bond){const o=P(q.bond);if(o)o.bond=null;q.bond=null}});
+  if(p.bond){const o=P(p.bond);if(o)o.bond=null;p.bond=null}
+  if(v){const q=P(+v);if(q.bond){const o=P(q.bond);if(o)o.bond=null}p.bond=q.id;q.bond=p.id}R()}
+function del(id){const p=P(id);if(p.bond){const o=P(p.bond);if(o)o.bond=null}
+  S.courts.forEach(c=>c.forEach((x,i)=>{if(x==id)c[i]=null}));S.next=S.next.map(x=>x==id?null:x);S.players=S.players.filter(x=>x.id!=id);R()}
+function arm(k){if(A==k){A=null;if(k=='g'){S.players.forEach(p=>p.games=0);S.hist={};clr()}else if(k=='pay')S.players.forEach(p=>p.paid=p.season);else{S.players=[];S.hist={};clr()}R()}else{A=k;R()}}
+const ab=(k,t)=>`<button onclick="arm('${k}')">${A==k?'⚠️ 再按一次確認':t}</button>`;
+function rosterV(){const pd=S.players.filter(p=>p.paid&&!p.season).reduce((s,p)=>s+price(p),0),up=S.players.filter(p=>p.on&&!p.paid&&!p.season).length;
+  return`<h4 style="margin-top:0">LINE 名單匯入</h4><textarea placeholder="貼上 LINE 記事本接龍文字…" oninput="TA=this.value">${esc(TA)}</textarea>
+<div class="bar" style="margin-top:6px"><button class="p" onclick="imp()">匯入名單</button><input id="nn" placeholder="單獨新增姓名" size="10"><button onclick="add()">新增</button></div>
+<div class="bar"><span>今日費用 $<input type="number" value="${S.fee}" style="width:80px" onchange="S.fee=+this.value||0;R()"></span><b>實收 $${pd}</b><b>未繳 ${up} 人</b><span class="mu">（季繳不計實收）</span></div>
+<div class="bar"><button onclick="ex()">📤 匯出名單</button><button onclick="SPO=!SPO;R()">${SPO?'特 ▲':'特'}</button></div>${spPanel()}${EXP!=null?`<textarea id="ex" readonly onclick="this.select()">${esc(EXP)}</textarea><div class="bar" style="margin-top:6px"><button class="p" onclick="cp(this)">複製</button><button onclick="EXP=null;R()">關閉</button></div>`:''}<div class="bar">${ab('g','場次歸零')}${ab('pay','繳費歸零')}${ab('all','清空全部名單')}</div>
+<div class="sc"><table><tr><th>姓名</th><th>性別</th><th>程度</th><th>出席</th><th>已繳</th><th>季繳</th><th>場次</th><th></th></tr>${[...S.players].sort((a,b)=>(b.season?1:0)-(a.season?1:0)).map((p,i)=>`<tr><td class="n"><span class="mu">${i+1}.</span> <input value="${esc(p.name)}" size="8" onchange="rn(${p.id},this.value)"></td><td><button onclick="tgl(${p.id})">${p.g=='M'?'男':'女'}</button></td><td><button class="lvb lv${p.lv}" onclick="cl(${p.id})">${LN[p.lv]}</button></td><td><input type="checkbox" ${p.on?'checked':''} onchange="ck(${p.id},'on',this.checked)"></td><td><input type="checkbox" ${p.paid?'checked':''} onchange="ck(${p.id},'paid',this.checked)"></td><td><input type="checkbox" ${p.season?'checked':''} onchange="ck(${p.id},'season',this.checked)"></td><td>${p.games}</td><td><button onclick="del(${p.id})">×</button></td></tr>`).join('')}</table></div>
+<p class="mu">程度：黃＝強、紫＝中、粉＝弱（點程度按鈕循環切換）。取消「出席」＝今天不排。</p>`}
+function fillH(){let ch=0;S.courts.forEach(c=>{if(c.some(x=>x!=null))c.forEach((x,i)=>{if(x==null){const j=S.next.findIndex(y=>y!=null);if(j>=0){c[i]=S.next[j];S.next[j]=null;ch=1}}})});if(ch&&S.next.some(x=>x==null)){const q=pick(pool()).filter(x=>x!=null);S.next=S.next.map(x=>x==null&&q.length?q.shift():x)}}
+const gr=k=>S.next.slice(k*4,k*4+4);
+const sg=(k,a)=>{for(let i=0;i<4;i++)S.next[k*4+i]=a[i]==null?null:a[i]};
+function fg(k){if(gr(k).some(x=>x==null)){const q=pick(pool()).filter(x=>x!=null);for(let i=0;i<4;i++)if(S.next[k*4+i]==null&&q.length)S.next[k*4+i]=q.shift()}}
+function fillH(){S.courts.forEach((c,k)=>{if(c.some(x=>x!=null)&&c.some(x=>x==null)){let ch=0;c.forEach((x,i)=>{if(x==null){const j=[0,1,2,3].find(m=>S.next[k*4+m]!=null);if(j!=null){c[i]=S.next[k*4+j];S.next[k*4+j]=null;ch=1}}});if(ch)fg(k)}})}
+function auto(){fillH();S.courts.forEach((c,k)=>{if(c.every(x=>x==null)){const g=gr(k);if(g.some(x=>x!=null)){S.courts[k]=g;sg(k,[])}else S.courts[k]=pick(pool())}});[0,1,2,3].forEach(fg);R()}
+function redo(){S.next=Array(16).fill(null);[0,1,2,3].forEach(fg);R()}
+function clr(){S.courts=[0,1,2,3].map(()=>[null,null,null,null]);S.next=Array(16).fill(null);R()}
+function fin(i){const c=S.courts[i];c.forEach(id=>{const p=P(id);if(p)p.games++});[[0,1],[2,3]].forEach(([a,b])=>{if(c[a]!=null&&c[b]!=null){const k=hk(c[a],c[b]);S.hist[k]=(S.hist[k]||0)+1}});S.courts[i]=gr(i);sg(i,[]);fg(i);R()}
+const sh4=()=>{const n=NC()*4;S.next=S.next.slice(4,n).concat([null,null,null,null]).concat(Array(16-n).fill(null))};
+function fillH(){let ch=0;S.courts.forEach(c=>{if(c.some(x=>x!=null)&&c.some(x=>x==null))c.forEach((x,i)=>{if(x==null){const j=S.next.findIndex(y=>y!=null);if(j>=0){c[i]=S.next[j];S.next[j]=null;ch=1}}})});if(ch)[0,1,2,3].forEach(fg)}
+function auto(){fillH();S.courts.forEach((c,k)=>{if(c.every(x=>x==null)){const g=gr(0);if(g.some(x=>x!=null)){S.courts[k]=g;sh4()}else S.courts[k]=pick(pool())}});[0,1,2,3].forEach(fg);R()}
+function fin(i){const c=S.courts[i];c.forEach(id=>{const p=P(id);if(p)p.games++});[[0,1],[2,3]].forEach(([a,b])=>{if(c[a]!=null&&c[b]!=null){const k=hk(c[a],c[b]);S.hist[k]=(S.hist[k]||0)+1}});S.courts[i]=gr(0);sh4();[0,1,2,3].forEach(fg);R()}
+const NC=()=>S.nc||4;
+function snc(n){S.nc=n;S.courts.forEach((c,i)=>{if(i>=n)S.courts[i]=[null,null,null,null]});R()}
+function rnc(i,v){v=v.trim();if(v){CN[i]=v;S.cn=CN.slice()}R()}
+function fillH(){let ch=0;S.courts.slice(0,NC()).forEach(c=>{if(c.some(x=>x!=null)&&c.some(x=>x==null))c.forEach((x,i)=>{if(x==null){const j=S.next.findIndex(y=>y!=null);if(j>=0){c[i]=S.next[j];S.next[j]=null;ch=1}}})});if(ch)[0,1,2,3].forEach(fg)}
+function auto(){fillH();S.courts.slice(0,NC()).forEach((c,k)=>{if(c.every(x=>x==null)){const g=gr(0);if(g.some(x=>x!=null)){S.courts[k]=g;sh4()}else S.courts[k]=pick(pool())}});[0,1,2,3].forEach(fg);R()}
+function snc(n){S.nc=n;S.courts.forEach((c,i)=>{if(i>=n)S.courts[i]=[null,null,null,null]});for(let i=n*4;i<16;i++)S.next[i]=null;R()}
+function fg(k){if(k<NC()&&gr(k).some(x=>x==null)){const q=pick(pool()).filter(x=>x!=null);for(let i=0;i<4;i++)if(S.next[k*4+i]==null&&q.length)S.next[k*4+i]=q.shift()}}
+let SPO=false;const SP=()=>S.sp||(S.sp=[{name:'羊羊',amt:150}]);
+function spe(i,k,v){SP()[i][k]=k=='amt'?(+v||0):v.trim();R()}
+function spd(i){SP().splice(i,1);R()}
+function spa(){SP().push({name:'',amt:0});R()}
+function spPanel(){if(!SPO)return'';return`<div class="nx" style="margin:0 0 8px"><b>特殊費用</b> <span class="mu">名單內有這些人，自動帶入這裡的金額</span><datalist id="dl">${S.players.map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist>${SP().map((e,i)=>`<div class="bar" style="margin:6px 0 0"><input list="dl" value="${esc(e.name)}" size="8" placeholder="姓名" onchange="spe(${i},'name',this.value)"> $<input type="number" value="${e.amt}" style="width:80px" onchange="spe(${i},'amt',this.value)"><button onclick="spd(${i})">×</button></div>`).join('')}<div class="bar" style="margin:6px 0 0"><button onclick="spa()">＋新增</button></div></div>`}
+let LPT=null,LPF=false;
+function lp(on){clearTimeout(LPT);if(on){LPF=false;LPT=setTimeout(()=>{LPF=true;S.lock=true;R()},800)}}
+function tabR(){if(LPF){LPF=false;return}S.tab='roster';R()}
+function unl(){if($('pw').value==='666'){S.lock=false;R()}else{$('pwm').textContent='密碼錯誤'}}
+function lockV(){return`<div class="nx" style="max-width:320px;margin:20px auto;text-align:center"><div style="font-size:20px;margin-bottom:8px">🔒 名單已鎖定</div><input id="pw" type="password" inputmode="numeric" placeholder="輸入密碼" onkeydown="if(event.key==='Enter')unl()"> <button class="p" onclick="unl()">解鎖</button><div id="pwm" class="mu" style="margin-top:6px"></div></div>`}
+const tagIn=p=>`<div class="tp"><span class="gd g${p.g}">${p.g=='M'?'男':'女'}</span>${p.bond?'🔗':''}<b>${p.games}</b></div><span class="nm">${esc(p.name)}</span>`;
+function pick(pl){
+  const sh=pl.map(p=>({p,r:Math.random()})).sort((a,b)=>a.p.games-b.p.games||a.r-b.r).map(x=>x.p);
+  if(!sh.length)return[null,null,null,null];
+  if(sh.length<4){const o=sh.map(p=>p.id);while(o.length<4)o.push(null);return o}
+  const bad=t=>{const e=t.map(eff);if(Math.abs(e[0]+e[1]-e[2]-e[3])>2)return 1;return[[0,1],[2,3]].some(([x,y])=>t[x].bond!=t[y].id&&Math.abs(e[x]-e[y])>=2)};
+  const sc=t=>{let s=t.reduce((x,p)=>x+p.games,0)*10;const ids=t.map(p=>p.id);
+    t.forEach((p,i)=>{if(p.bond){const j=ids.indexOf(p.bond);if(j<0){if(sh.some(x=>x.id==p.bond))s+=500}else if((i>>1)!=(j>>1))s+=2000}});
+    const e=t.map(eff);s+=Math.abs(e[0]+e[1]-e[2]-e[3])*8+(Math.max(...e)-Math.min(...e))*6;
+    [[0,1],[2,3]].forEach(([x,y])=>{s+=(S.hist[hk(t[x].id,t[y].id)]||0)*25});
+    if(t[0].g!=t[1].g&&t[2].g!=t[3].g)s-=15;return s+Math.random()*2};
+  const run=cand=>{let best=null,bs=1e9;const n=cand.length;
+    for(let a=0;a<n;a++)for(let b=a+1;b<n;b++)for(let c=b+1;c<n;c++)for(let d=c+1;d<n;d++){const q=[cand[a],cand[b],cand[c],cand[d]];
+      [[0,1,2,3],[0,2,1,3],[0,3,1,2]].forEach(m=>{const t=m.map(i=>q[i]);if(bad(t))return;const s=sc(t);if(s<bs){bs=s;best=t}})}
+    return best};
+  let cand=sh.slice(0,10);
+  cand.slice().forEach(p=>{if(p.bond){const q=sh.find(x=>x.id==p.bond);if(q&&!cand.includes(q))cand.push(q)}});
+  let b=run(cand);if(!b&&sh.length>cand.length)b=run(sh.slice(0,24));
+  return b?b.map(p=>p.id):[null,null,null,null]}
+function fit(){document.querySelectorAll('.tm .nm,.r2 .nm').forEach(e=>{let f=e.closest('.tm')?22:18;e.style.fontSize=f+'px';while(e.scrollWidth>e.clientWidth&&f>8){f--;e.style.fontSize=f+'px'}})}
+addEventListener('resize',()=>{if(S.tab=='play')fit()});
+function R(sk){if(!sk)fillH();$('app').innerHTML=`<div class="bar"><button class="${S.tab=='roster'?'on':''}" onpointerdown="lp(1)" onpointerup="lp(0)" onpointerleave="lp(0)" onpointercancel="lp(0)" oncontextmenu="return false" style="user-select:none;-webkit-user-select:none;-webkit-touch-callout:none" onclick="tabR()">👥 名單${S.lock?' 🔒':''}</button><button class="${S.tab=='play'?'on':''}" onclick="S.tab='play';R()">🏸 排點</button></div>`+(S.tab=='play'?playV():S.lock?lockV():rosterV());
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(S.tab=='play')fit()}
+R();
+</script></body></html>
